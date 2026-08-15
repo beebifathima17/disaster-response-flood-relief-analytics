@@ -1,0 +1,2562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="NDRF Command Center — Disaster Response & Flood Relief Resource Analytics Platform for real-time emergency management and resource coordination." />
+<title>NDRF Command Center | Disaster Response Analytics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="https://unpkg.com/prop-types@15.8.1/prop-types.min.js"></script>
+<script src="https://unpkg.com/recharts@2.12.7/umd/Recharts.js"></script>
+<style>
+/* ===== CSS DESIGN SYSTEM ===== */
+:root {
+  --bg-base: #070b12;
+  --bg-panel: #0e1420;
+  --bg-panel-2: #131b2a;
+  --bg-card: #111827;
+  --bg-hover: #1a2236;
+  --border: #1e2d45;
+  --border-light: #253449;
+
+  --text-primary: #e8edf5;
+  --text-secondary: #8899b4;
+  --text-muted: #526074;
+  --text-mono: #7dd3fc;
+
+  --amber: #f59e0b;
+  --amber-dim: #92610a;
+  --amber-bg: #1a1205;
+  --red: #ef4444;
+  --red-dim: #7f1d1d;
+  --red-bg: #1a0505;
+  --green: #10b981;
+  --green-dim: #064e3b;
+  --green-bg: #041a12;
+  --blue: #3b82f6;
+  --blue-dim: #1e3a8a;
+  --blue-bg: #050d1a;
+  --cyan: #06b6d4;
+  --purple: #8b5cf6;
+  --orange: #f97316;
+
+  --sidebar-w: 260px;
+  --topbar-h: 62px;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.3);
+
+  --font-body: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { height: 100%; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: var(--bg-base); }
+::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 3px; }
+
+/* ===== LAYOUT ===== */
+.app-shell { display: flex; height: 100vh; overflow: hidden; }
+
+.sidebar {
+  width: var(--sidebar-w);
+  min-width: var(--sidebar-w);
+  background: var(--bg-panel);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  z-index: 100;
+  position: relative;
+}
+
+.sidebar::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--amber), transparent);
+}
+
+.main-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg-base);
+}
+
+.content-area {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+}
+
+/* ===== SIDEBAR ===== */
+.sidebar-logo {
+  padding: 20px 20px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.logo-badge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.logo-icon {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, var(--amber), #d97706);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  box-shadow: 0 0 16px rgba(245,158,11,0.3);
+  flex-shrink: 0;
+}
+
+.logo-text { line-height: 1.2; }
+.logo-title { font-size: 13px; font-weight: 700; color: var(--text-primary); letter-spacing: 0.5px; }
+.logo-sub { font-size: 10px; color: var(--text-muted); letter-spacing: 1.5px; text-transform: uppercase; }
+
+.sidebar-status {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 10px; color: var(--green);
+  letter-spacing: 0.5px;
+  margin-top: 4px;
+}
+.status-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  animation: pulse-dot 2s infinite;
+}
+
+@keyframes pulse-dot {
+  0%,100% { opacity: 1; box-shadow: 0 0 0 0 rgba(16,185,129,0.4); }
+  50% { opacity: 0.8; box-shadow: 0 0 0 4px rgba(16,185,129,0); }
+}
+
+.sidebar-nav {
+  flex: 1;
+  padding: 12px 0;
+  overflow-y: auto;
+}
+
+.nav-section-label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 10px 20px 4px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 20px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  border-left: 2px solid transparent;
+  position: relative;
+  user-select: none;
+}
+
+.nav-item:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.nav-item.active {
+  background: linear-gradient(90deg, rgba(245,158,11,0.08), transparent);
+  border-left-color: var(--amber);
+  color: var(--amber);
+}
+
+.nav-item .nav-icon {
+  width: 18px; height: 18px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  font-size: 14px;
+}
+
+.nav-label {
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  flex: 1;
+}
+
+.nav-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 10px;
+  background: var(--red);
+  color: #fff;
+  min-width: 18px;
+  text-align: center;
+}
+
+.sidebar-footer {
+  padding: 16px 20px;
+  border-top: 1px solid var(--border);
+}
+
+.system-info {
+  font-size: 10px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  line-height: 1.8;
+}
+
+.sys-clock {
+  font-size: 12px;
+  color: var(--amber);
+  font-weight: 600;
+}
+
+/* ===== TOPBAR ===== */
+.topbar {
+  height: var(--topbar-h);
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  gap: 16px;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.topbar-title-area { flex: 1; }
+.topbar-page-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.2px;
+}
+.topbar-breadcrumb {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 1px;
+}
+.topbar-breadcrumb span { color: var(--amber); }
+
+.topbar-actions { display: flex; align-items: center; gap: 12px; }
+
+.topbar-pill {
+  display: flex; align-items: center; gap: 6px;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  border: 1px solid;
+}
+
+.pill-active {
+  border-color: var(--green);
+  color: var(--green);
+  background: rgba(16,185,129,0.08);
+}
+
+.pill-alert {
+  border-color: var(--red);
+  color: var(--red);
+  background: rgba(239,68,68,0.08);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.pill-alert:hover { background: rgba(239,68,68,0.15); }
+
+.topbar-date {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  text-align: right;
+  line-height: 1.4;
+}
+
+/* ===== KPI CARDS ===== */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.kpi-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.15s, border-color 0.15s;
+}
+
+.kpi-card:hover {
+  transform: translateY(-1px);
+  border-color: var(--border-light);
+}
+
+.kpi-card::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+.kpi-amber::after { background: linear-gradient(90deg, var(--amber), transparent); }
+.kpi-red::after { background: linear-gradient(90deg, var(--red), transparent); }
+.kpi-green::after { background: linear-gradient(90deg, var(--green), transparent); }
+.kpi-blue::after { background: linear-gradient(90deg, var(--blue), transparent); }
+.kpi-cyan::after { background: linear-gradient(90deg, var(--cyan), transparent); }
+.kpi-purple::after { background: linear-gradient(90deg, var(--purple), transparent); }
+
+.kpi-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 12px; }
+
+.kpi-icon-wrap {
+  width: 36px; height: 36px;
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+}
+
+.icon-amber { background: rgba(245,158,11,0.12); color: var(--amber); }
+.icon-red { background: rgba(239,68,68,0.12); color: var(--red); }
+.icon-green { background: rgba(16,185,129,0.12); color: var(--green); }
+.icon-blue { background: rgba(59,130,246,0.12); color: var(--blue); }
+.icon-cyan { background: rgba(6,182,212,0.12); color: var(--cyan); }
+.icon-purple { background: rgba(139,92,246,0.12); color: var(--purple); }
+
+.kpi-trend {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 3px 7px;
+  border-radius: 10px;
+}
+.trend-up { background: rgba(239,68,68,0.12); color: var(--red); }
+.trend-down { background: rgba(16,185,129,0.12); color: var(--green); }
+.trend-neutral { background: rgba(245,158,11,0.12); color: var(--amber); }
+
+.kpi-value {
+  font-size: 28px;
+  font-weight: 800;
+  font-family: var(--font-mono);
+  line-height: 1;
+  margin-bottom: 4px;
+  letter-spacing: -1px;
+}
+
+.kpi-label {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.kpi-sublabel {
+  font-size: 10px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* ===== PANELS ===== */
+.panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.panel-header {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg-panel-2);
+}
+
+.panel-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.panel-title-icon {
+  width: 20px; height: 20px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px;
+}
+
+.panel-action {
+  font-size: 11px;
+  color: var(--blue);
+  cursor: pointer;
+  text-decoration: none;
+  padding: 4px 10px;
+  border: 1px solid var(--blue-dim);
+  border-radius: 20px;
+  transition: all 0.15s;
+  background: transparent;
+}
+.panel-action:hover { background: rgba(59,130,246,0.1); }
+
+.panel-body { padding: 16px 20px; }
+
+/* ===== SECTION HEADER ===== */
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.section-header h2 {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.2px;
+}
+
+.section-line {
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.section-count {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-muted);
+  letter-spacing: 1px;
+}
+
+/* ===== STATUS BADGES ===== */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 20px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.badge-critical { background: rgba(239,68,68,0.15); color: var(--red); border: 1px solid rgba(239,68,68,0.25); }
+.badge-high { background: rgba(249,115,22,0.15); color: var(--orange); border: 1px solid rgba(249,115,22,0.25); }
+.badge-medium { background: rgba(245,158,11,0.15); color: var(--amber); border: 1px solid rgba(245,158,11,0.25); }
+.badge-low { background: rgba(16,185,129,0.15); color: var(--green); border: 1px solid rgba(16,185,129,0.25); }
+.badge-active { background: rgba(59,130,246,0.15); color: var(--blue); border: 1px solid rgba(59,130,246,0.25); }
+.badge-resolved { background: rgba(16,185,129,0.1); color: var(--green); border: 1px solid rgba(16,185,129,0.2); }
+.badge-pending { background: rgba(245,158,11,0.1); color: var(--amber); border: 1px solid rgba(245,158,11,0.2); }
+.badge-shortage { background: rgba(239,68,68,0.15); color: var(--red); border: 1px solid rgba(239,68,68,0.25); }
+.badge-adequate { background: rgba(16,185,129,0.1); color: var(--green); border: 1px solid rgba(16,185,129,0.2); }
+.badge-full { background: rgba(239,68,68,0.15); color: var(--red); border: 1px solid rgba(239,68,68,0.25); }
+.badge-warning { background: rgba(245,158,11,0.15); color: var(--amber); border: 1px solid rgba(245,158,11,0.25); }
+.badge-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+
+/* ===== TABLES ===== */
+.data-table-wrap {
+  overflow-x: auto;
+  border-radius: var(--radius);
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.data-table th {
+  padding: 10px 14px;
+  text-align: left;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  background: var(--bg-panel-2);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+
+.data-table th:hover { color: var(--text-secondary); }
+
+.data-table td {
+  padding: 11px 14px;
+  border-bottom: 1px solid rgba(30,45,69,0.5);
+  color: var(--text-secondary);
+  vertical-align: middle;
+}
+
+.data-table tr:hover td { background: var(--bg-hover); }
+.data-table tr:last-child td { border-bottom: none; }
+
+.data-table .cell-primary {
+  color: var(--text-primary);
+  font-weight: 600;
+  font-size: 12.5px;
+}
+
+.data-table .cell-mono {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-mono);
+}
+
+/* ===== PROGRESS BARS ===== */
+.progress-wrap { margin-top: 6px; }
+
+.progress-bar {
+  width: 100%;
+  height: 6px;
+  background: var(--border);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.5s ease;
+}
+
+.progress-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* ===== ALERT BANNERS ===== */
+.alert-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  border-left: 3px solid;
+  margin-bottom: 8px;
+  font-size: 12.5px;
+  position: relative;
+}
+
+.alert-critical { background: rgba(239,68,68,0.07); border-color: var(--red); }
+.alert-high { background: rgba(249,115,22,0.07); border-color: var(--orange); }
+.alert-medium { background: rgba(245,158,11,0.07); border-color: var(--amber); }
+.alert-low { background: rgba(59,130,246,0.07); border-color: var(--blue); }
+.alert-info { background: rgba(6,182,212,0.07); border-color: var(--cyan); }
+
+.alert-icon { font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+.alert-content { flex: 1; }
+.alert-title { font-weight: 700; color: var(--text-primary); margin-bottom: 2px; }
+.alert-desc { color: var(--text-secondary); font-size: 11.5px; line-height: 1.4; }
+.alert-time { font-size: 10px; color: var(--text-muted); margin-top: 4px; font-family: var(--font-mono); }
+.alert-dismiss {
+  background: none; border: none; cursor: pointer;
+  color: var(--text-muted); font-size: 16px;
+  padding: 0 4px;
+  transition: color 0.15s;
+}
+.alert-dismiss:hover { color: var(--text-primary); }
+
+/* ===== GRIDS ===== */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.sidebar-layout { display: grid; grid-template-columns: 1fr 340px; gap: 16px; }
+.sidebar-layout-left { display: grid; grid-template-columns: 380px 1fr; gap: 16px; }
+
+/* ===== CHART CONTAINERS ===== */
+.chart-container {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+}
+
+.chart-title {
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 4px;
+  color: var(--text-primary);
+}
+
+.chart-subtitle {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+
+/* ===== FEED / ACTIVITY ===== */
+.feed-item {
+  display: flex;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(30,45,69,0.5);
+  align-items: flex-start;
+}
+.feed-item:last-child { border-bottom: none; }
+
+.feed-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 5px;
+}
+
+.feed-line {
+  flex: 1;
+  line-height: 1;
+}
+
+.feed-msg { font-size: 12.5px; color: var(--text-secondary); line-height: 1.4; }
+.feed-msg strong { color: var(--text-primary); }
+.feed-time { font-size: 10px; color: var(--text-muted); font-family: var(--font-mono); margin-top: 4px; }
+
+/* ===== MAP SECTION ===== */
+.map-container {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  position: relative;
+}
+
+.map-overlay-panel {
+  position: absolute;
+  top: 16px; right: 16px;
+  background: rgba(14,20,32,0.92);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  min-width: 200px;
+  backdrop-filter: blur(8px);
+}
+
+.map-legend-item {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 11.5px; color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+
+.legend-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.map-location-panel {
+  position: absolute;
+  top: 16px; left: 16px;
+  background: rgba(14,20,32,0.92);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  padding: 14px;
+  min-width: 220px;
+  backdrop-filter: blur(8px);
+  max-height: calc(100% - 32px);
+  overflow-y: auto;
+}
+
+/* ===== RESOURCE CARDS ===== */
+.resource-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  transition: border-color 0.15s;
+}
+.resource-card:hover { border-color: var(--border-light); }
+
+.resource-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.resource-icon {
+  font-size: 24px;
+}
+
+.resource-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 2px;
+}
+
+.resource-category {
+  font-size: 10px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.resource-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.resource-stat {
+  background: var(--bg-panel-2);
+  border-radius: 6px;
+  padding: 8px 10px;
+}
+
+.resource-stat-label {
+  font-size: 9.5px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 3px;
+}
+
+.resource-stat-value {
+  font-size: 15px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+}
+
+/* ===== SHELTER CARDS ===== */
+.shelter-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  transition: all 0.15s;
+}
+.shelter-card:hover { border-color: var(--border-light); transform: translateY(-1px); }
+
+.shelter-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 2px;
+}
+
+.shelter-loc {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.shelter-capacity-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  margin-bottom: 6px;
+}
+
+.shelter-facilities {
+  display: flex;
+  gap: 6px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.facility-tag {
+  font-size: 10px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: var(--bg-panel-2);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+}
+
+.facility-available { color: var(--green); border-color: rgba(16,185,129,0.3); }
+.facility-unavailable { color: var(--text-muted); }
+
+/* ===== AI INSIGHTS ===== */
+.ai-disclaimer {
+  background: rgba(139,92,246,0.07);
+  border: 1px solid rgba(139,92,246,0.25);
+  border-radius: var(--radius-lg);
+  padding: 16px 20px;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.ai-disclaimer-icon {
+  font-size: 28px;
+  flex-shrink: 0;
+}
+
+.ai-disclaimer-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--purple);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 3px;
+}
+
+.ai-disclaimer-text {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.ai-insight-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.ai-insight-card::before {
+  content: 'AI';
+  position: absolute;
+  top: 12px; right: 16px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: var(--purple);
+  opacity: 0.5;
+}
+
+.ai-confidence {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.ai-confidence-bar {
+  flex: 1;
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.ai-confidence-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--purple), var(--blue));
+  border-radius: 2px;
+}
+
+.ai-confidence-label {
+  font-size: 10px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+
+/* ===== DISPATCH ===== */
+.dispatch-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto auto;
+  gap: 16px;
+  align-items: center;
+  padding: 14px 16px;
+  border-bottom: 1px solid rgba(30,45,69,0.5);
+  transition: background 0.12s;
+}
+.dispatch-row:hover { background: var(--bg-hover); }
+.dispatch-row:last-child { border-bottom: none; }
+
+.dispatch-priority-bar {
+  width: 4px;
+  height: 40px;
+  border-radius: 2px;
+}
+
+.dispatch-actions { display: flex; gap: 6px; }
+
+.btn {
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid;
+  cursor: pointer;
+  transition: all 0.15s;
+  letter-spacing: 0.3px;
+}
+
+.btn-accept {
+  background: rgba(16,185,129,0.1);
+  border-color: rgba(16,185,129,0.3);
+  color: var(--green);
+}
+.btn-accept:hover { background: rgba(16,185,129,0.2); }
+
+.btn-assign {
+  background: rgba(59,130,246,0.1);
+  border-color: rgba(59,130,246,0.3);
+  color: var(--blue);
+}
+.btn-assign:hover { background: rgba(59,130,246,0.2); }
+
+.btn-view {
+  background: rgba(139,92,246,0.1);
+  border-color: rgba(139,92,246,0.3);
+  color: var(--purple);
+}
+.btn-view:hover { background: rgba(139,92,246,0.2); }
+
+.btn-complete {
+  background: rgba(245,158,11,0.1);
+  border-color: rgba(245,158,11,0.3);
+  color: var(--amber);
+}
+.btn-complete:hover { background: rgba(245,158,11,0.2); }
+
+/* ===== MISC ===== */
+.text-mono { font-family: var(--font-mono); }
+.text-amber { color: var(--amber); }
+.text-red { color: var(--red); }
+.text-green { color: var(--green); }
+.text-blue { color: var(--blue); }
+.text-cyan { color: var(--cyan); }
+.text-purple { color: var(--purple); }
+.text-muted { color: var(--text-muted); }
+.text-secondary { color: var(--text-secondary); }
+
+.fw-700 { font-weight: 700; }
+.mb-4 { margin-bottom: 4px; }
+.mb-8 { margin-bottom: 8px; }
+.mb-12 { margin-bottom: 12px; }
+.mb-16 { margin-bottom: 16px; }
+.mb-24 { margin-bottom: 24px; }
+.mt-8 { margin-top: 8px; }
+.mt-12 { margin-top: 12px; }
+.mt-16 { margin-top: 16px; }
+.mt-24 { margin-top: 24px; }
+
+.flex { display: flex; }
+.flex-center { display: flex; align-items: center; justify-content: center; }
+.flex-between { display: flex; align-items: center; justify-content: space-between; }
+.items-center { align-items: center; }
+.gap-6 { gap: 6px; }
+.gap-8 { gap: 8px; }
+.gap-12 { gap: 12px; }
+.gap-16 { gap: 16px; }
+
+.chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.chart-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  color: var(--text-muted);
+  font-size: 13px;
+  gap: 8px;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+.occupancy-bar-wrap { position: relative; margin: 8px 0; }
+.occupancy-text { font-size: 12px; font-family: var(--font-mono); font-weight: 600; }
+
+/* Transitions */
+.page-enter { animation: fadeSlideIn 0.25s ease; }
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 1200px) {
+  .sidebar-layout { grid-template-columns: 1fr; }
+  .sidebar-layout-left { grid-template-columns: 1fr; }
+  .chart-grid { grid-template-columns: 1fr; }
+  .three-col { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 900px) {
+  .sidebar { width: 60px; min-width: 60px; }
+  .sidebar .nav-label, .sidebar .logo-text, .sidebar .nav-badge,
+  .sidebar .system-info, .sidebar .sidebar-status, .sidebar-footer { display: none; }
+  .sidebar .logo-badge { justify-content: center; }
+  .sidebar .nav-item { justify-content: center; padding: 12px; }
+  .two-col { grid-template-columns: 1fr; }
+  .three-col { grid-template-columns: 1fr; }
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 600px) {
+  .content-area { padding: 12px; }
+  .kpi-grid { grid-template-columns: 1fr; }
+}
+
+/* ===== Recharts custom ===== */
+.recharts-tooltip-wrapper { z-index: 10; }
+.recharts-default-tooltip {
+  background: var(--bg-panel-2) !important;
+  border: 1px solid var(--border-light) !important;
+  border-radius: 8px !important;
+}
+.recharts-tooltip-label { color: var(--text-secondary) !important; font-size: 12px !important; }
+.recharts-tooltip-item { color: var(--text-primary) !important; font-size: 12px !important; }
+
+.recharts-cartesian-axis-tick-value { fill: var(--text-muted) !important; font-size: 11px !important; }
+.recharts-cartesian-grid-horizontal line,
+.recharts-cartesian-grid-vertical line { stroke: var(--border) !important; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+/* ============================================================
+   MOCK DATA
+   ============================================================ */
+const MOCK = {
+  stats: {
+    activeIncidents: 14,
+    affectedPopulation: 287450,
+    affectedLocations: 38,
+    criticalAreas: 7,
+    availableShelters: 23,
+    resourceAvailability: 64,
+    pendingDispatch: 9,
+    resolvedToday: 31,
+  },
+
+  incidents: [
+    { id: 'INC-001', location: 'Patna Central', district: 'Patna', severity: 'critical', affectedPop: 45200, status: 'active', time: '08:14', reportedBy: 'SDRF Team-3' },
+    { id: 'INC-002', location: 'Muzaffarpur North', district: 'Muzaffarpur', severity: 'high', affectedPop: 32100, status: 'active', time: '09:02', reportedBy: 'Local Authority' },
+    { id: 'INC-003', location: 'Darbhanga East', district: 'Darbhanga', severity: 'critical', affectedPop: 28700, status: 'active', time: '07:35', reportedBy: 'NDRF Team-1' },
+    { id: 'INC-004', location: 'Bhagalpur Riverbank', district: 'Bhagalpur', severity: 'medium', affectedPop: 18400, status: 'active', time: '10:20', reportedBy: 'Dist. Collector' },
+    { id: 'INC-005', location: 'Samastipur Ward-7', district: 'Samastipur', severity: 'high', affectedPop: 21000, status: 'active', time: '11:05', reportedBy: 'SDRF Team-7' },
+    { id: 'INC-006', location: 'Gopalganj South', district: 'Gopalganj', severity: 'low', affectedPop: 9800, status: 'monitoring', time: '12:40', reportedBy: 'Local Authority' },
+    { id: 'INC-007', location: 'Sitamarhi Block-3', district: 'Sitamarhi', severity: 'medium', affectedPop: 14500, status: 'active', time: '06:30', reportedBy: 'SDRF Team-2' },
+  ],
+
+  alerts: [
+    { id: 'ALT-001', type: 'critical', icon: '🚨', title: 'Flash Flood Warning — Patna Central', desc: 'River Ganga water level rising at 8 cm/hr. Evacuate wards 12, 14, 15 immediately.', time: '14 Aug, 08:45', category: 'flood' },
+    { id: 'ALT-002', type: 'high', icon: '⚠️', title: 'Resource Shortage — Muzaffarpur District', desc: 'Medical kits critically low — current stock: 120 kits, demand: 480 kits. Requesting emergency resupply.', time: '14 Aug, 09:30', category: 'resource' },
+    { id: 'ALT-003', type: 'medium', icon: '🏠', title: 'Shelter Capacity Warning — Camp B4', desc: 'Gandhi School Camp at 94% capacity (940/1000). New arrivals expected from Ward 19.', time: '14 Aug, 10:15', category: 'shelter' },
+    { id: 'ALT-004', type: 'critical', icon: '🆘', title: 'Emergency Request — Darbhanga East', desc: '2,800 residents stranded. Requesting 4 rescue boats and 2 medical teams immediately.', time: '14 Aug, 07:40', category: 'emergency' },
+    { id: 'ALT-005', type: 'high', icon: '🌊', title: 'Dam Water Release Alert', desc: 'Bagmati Dam releasing 85,000 cusecs. Downstream areas to expect rise in 3–4 hours.', time: '14 Aug, 11:00', category: 'flood' },
+    { id: 'ALT-006', type: 'medium', icon: '🍱', title: 'Food Packet Shortage — Samastipur', desc: 'Food stocks at Samastipur depot will run out in 6 hours at current distribution rate.', time: '14 Aug, 12:20', category: 'resource' },
+    { id: 'ALT-007', type: 'low', icon: '📡', title: 'Communication Disruption — Sitamarhi', desc: 'Mobile towers in Block-3 down. Satellite communication engaged.', time: '14 Aug, 13:00', category: 'emergency' },
+  ],
+
+  activityFeed: [
+    { color: '#ef4444', msg: '<strong>NDRF Team-1</strong> deployed to Darbhanga East with 4 rescue boats', time: '08 min ago' },
+    { color: '#f59e0b', msg: '<strong>2,400 food packets</strong> dispatched from Muzaffarpur Central Depot', time: '22 min ago' },
+    { color: '#10b981', msg: '<strong>Patna North Camp</strong> received 200 new evacuees — capacity updated', time: '35 min ago' },
+    { color: '#3b82f6', msg: '<strong>Medical team</strong> from Samastipur reached Gopalganj relief center', time: '51 min ago' },
+    { color: '#ef4444', msg: '<strong>CRITICAL</strong>: Ganga water level at 48.7m — danger mark is 48.5m', time: '1 hr ago' },
+    { color: '#8b5cf6', msg: '<strong>AI System</strong> flagged Sitamarhi Block-3 as emerging high-risk zone', time: '1.5 hr ago' },
+    { color: '#10b981', msg: '<strong>INC-003</strong> evacuation 80% complete — 22,960 of 28,700 evacuated', time: '2 hr ago' },
+  ],
+
+  resources: [
+    { id: 1, name: 'Food Packets', icon: '🍱', category: 'Nutrition', available: 48000, required: 72000, distributed: 31200, unit: 'packets', shortage: true },
+    { id: 2, name: 'Drinking Water', icon: '💧', category: 'Hydration', available: 185000, required: 220000, distributed: 94000, unit: 'liters', shortage: true },
+    { id: 3, name: 'Medical Kits', icon: '🏥', category: 'Medical', available: 1840, required: 3200, distributed: 1240, unit: 'kits', shortage: true },
+    { id: 4, name: 'Blankets', icon: '🛏️', category: 'Relief', available: 12400, required: 14000, distributed: 8600, unit: 'units', shortage: false },
+    { id: 5, name: 'Rescue Boats', icon: '🚤', category: 'Rescue', available: 38, required: 52, distributed: 28, unit: 'boats', shortage: true },
+    { id: 6, name: 'Emergency Medicines', icon: '💊', category: 'Medical', available: 9200, required: 15000, distributed: 4800, unit: 'units', shortage: true },
+    { id: 7, name: 'Life Jackets', icon: '🦺', category: 'Safety', available: 2400, required: 2800, distributed: 1600, unit: 'units', shortage: false },
+    { id: 8, name: 'Emergency Rations', icon: '📦', category: 'Nutrition', available: 22000, required: 28000, distributed: 12000, unit: 'packs', shortage: true },
+  ],
+
+  dispatch: [
+    { id: 'DSP-001', location: 'Darbhanga East, Ward-12', people: 2800, resource: 'Rescue Boats + Medical Team', priority: 'critical', time: '07:40', status: 'in-progress', assignedTo: 'NDRF Team-1' },
+    { id: 'DSP-002', location: 'Patna Central, Ward-15', people: 4200, resource: 'Food Packets + Water', priority: 'critical', time: '08:20', status: 'pending', assignedTo: '—' },
+    { id: 'DSP-003', location: 'Muzaffarpur, Block-4', people: 1600, resource: 'Medical Kits', priority: 'high', time: '09:10', status: 'pending', assignedTo: '—' },
+    { id: 'DSP-004', location: 'Samastipur Ward-7', people: 2100, resource: 'Food + Blankets', priority: 'high', time: '09:45', status: 'in-progress', assignedTo: 'SDRF Team-7' },
+    { id: 'DSP-005', location: 'Bhagalpur Riverbank', people: 800, resource: 'Life Jackets + Boats', priority: 'medium', time: '10:30', status: 'pending', assignedTo: '—' },
+    { id: 'DSP-006', location: 'Sitamarhi Block-3', people: 1400, resource: 'Food Packets', priority: 'medium', time: '11:00', status: 'pending', assignedTo: '—' },
+    { id: 'DSP-007', location: 'Gopalganj South', people: 500, resource: 'Medical Supplies', priority: 'low', time: '12:00', status: 'assigned', assignedTo: 'Civil Team-2' },
+    { id: 'DSP-008', location: 'Hajipur Market Area', people: 1200, resource: 'Emergency Rations', priority: 'medium', time: '12:45', status: 'pending', assignedTo: '—' },
+    { id: 'DSP-009', location: 'Vaishali Bridge Area', people: 3400, resource: 'Rescue Boats', priority: 'critical', time: '13:20', status: 'pending', assignedTo: '—' },
+  ],
+
+  shelters: [
+    { id: 'SH-001', name: 'Gandhi Public School Camp', location: 'Patna Central', current: 940, max: 1000, medical: true, food: true, water: true, status: 'critical' },
+    { id: 'SH-002', name: 'Muzaffarpur District Stadium', location: 'Muzaffarpur', current: 2200, max: 3500, medical: true, food: true, water: true, status: 'active' },
+    { id: 'SH-003', name: 'Darbhanga ITI College', location: 'Darbhanga', current: 1680, max: 2000, medical: true, food: false, water: true, status: 'warning' },
+    { id: 'SH-004', name: 'Samastipur Railway Hall', location: 'Samastipur', current: 890, max: 1200, medical: false, food: true, water: true, status: 'active' },
+    { id: 'SH-005', name: 'Bhagalpur Sports Complex', location: 'Bhagalpur', current: 1450, max: 2000, medical: true, food: true, water: false, status: 'warning' },
+    { id: 'SH-006', name: 'Sitamarhi Block Ground', location: 'Sitamarhi', current: 620, max: 800, medical: false, food: true, water: true, status: 'active' },
+    { id: 'SH-007', name: 'Gopalganj Community Hall', location: 'Gopalganj', current: 280, max: 500, medical: false, food: true, water: true, status: 'active' },
+    { id: 'SH-008', name: 'Hajipur High School', location: 'Hajipur', current: 960, max: 1000, medical: true, food: true, water: true, status: 'critical' },
+    { id: 'SH-009', name: 'Vaishali Town Hall', location: 'Vaishali', current: 400, max: 800, medical: true, food: false, water: true, status: 'active' },
+    { id: 'SH-010', name: 'Begusarai Relief Camp', location: 'Begusarai', current: 1100, max: 1500, medical: true, food: true, water: true, status: 'active' },
+    { id: 'SH-011', name: 'Nawada Govt. School', location: 'Nawada', current: 740, max: 1000, medical: false, food: false, water: true, status: 'warning' },
+    { id: 'SH-012', name: 'Supaul Flood Camp-1', location: 'Supaul', current: 1850, max: 2000, medical: true, food: true, water: true, status: 'critical' },
+  ],
+
+  aiInsights: {
+    highRiskAreas: [
+      { area: 'Vaishali District — Hajipur Block', confidence: 92, timeframe: 'Next 12 hours', reason: 'Bagmati tributary overflow + upstream release' },
+      { area: 'Darbhanga — Kusheshwar Asthan', confidence: 88, timeframe: 'Next 18 hours', reason: 'Accumulated rainfall + soil saturation' },
+      { area: 'Supaul — Birpur Area', confidence: 84, timeframe: 'Next 24 hours', reason: 'Kosi river level at 96% danger mark' },
+    ],
+    resourceShortages: [
+      { resource: 'Medical Kits', currentGap: 1360, projectedGap: 2200, urgency: 'critical', daysLeft: 0.8 },
+      { resource: 'Rescue Boats', currentGap: 14, projectedGap: 22, urgency: 'high', daysLeft: 1.5 },
+      { resource: 'Drinking Water', currentGap: 35000, projectedGap: 58000, urgency: 'high', daysLeft: 2.1 },
+      { resource: 'Food Packets', currentGap: 24000, projectedGap: 38000, urgency: 'medium', daysLeft: 3.4 },
+    ],
+    recommendations: [
+      { action: 'Pre-position 10 rescue boats at Hajipur NDRF base', priority: 'critical', impact: 'High', category: 'Logistics' },
+      { action: 'Emergency procurement of 2,000 medical kits from Patna depot', priority: 'critical', impact: 'High', category: 'Medical' },
+      { action: 'Activate 3 standby shelters in Vaishali before onset', priority: 'high', impact: 'High', category: 'Shelter' },
+      { action: 'Reroute food supply convoy from Muzaffarpur to Darbhanga', priority: 'high', impact: 'Medium', category: 'Food' },
+      { action: 'Deploy early-warning SMS to 80,000 residents in Supaul block', priority: 'medium', impact: 'High', category: 'Communication' },
+    ],
+  },
+
+  chartData: {
+    affectedPopulation: [
+      { date: 'Aug 8', value: 42000 },
+      { date: 'Aug 9', value: 89000 },
+      { date: 'Aug 10', value: 134000 },
+      { date: 'Aug 11', value: 198000 },
+      { date: 'Aug 12', value: 241000 },
+      { date: 'Aug 13', value: 271000 },
+      { date: 'Aug 14', value: 287450 },
+    ],
+    resourceDemandVsAvail: [
+      { name: 'Food Packets', available: 48000, required: 72000 },
+      { name: 'Water (KL)', available: 185, required: 220 },
+      { name: 'Medical Kits', available: 1840, required: 3200 },
+      { name: 'Blankets', available: 12400, required: 14000 },
+      { name: 'Boats', available: 38, required: 52 },
+    ],
+    resourceConsumption: [
+      { date: 'Aug 10', food: 8200, water: 24000, medical: 240 },
+      { date: 'Aug 11', food: 12400, water: 36000, medical: 380 },
+      { date: 'Aug 12', food: 16800, water: 42000, medical: 520 },
+      { date: 'Aug 13', food: 21000, water: 52000, medical: 680 },
+      { date: 'Aug 14', food: 31200, water: 72000, medical: 840 },
+    ],
+    floodImpact: [
+      { area: 'Patna', value: 45200 },
+      { area: 'Muzaffarpur', value: 32100 },
+      { area: 'Darbhanga', value: 28700 },
+      { area: 'Samastipur', value: 21000 },
+      { area: 'Bhagalpur', value: 18400 },
+      { area: 'Sitamarhi', value: 14500 },
+      { area: 'Others', value: 127550 },
+    ],
+    shelterOccupancy: [
+      { name: 'Gandhi School', current: 940, max: 1000 },
+      { name: 'Muz. Stadium', current: 2200, max: 3500 },
+      { name: 'Darbhanga ITI', current: 1680, max: 2000 },
+      { name: 'Samastipur RH', current: 890, max: 1200 },
+      { name: 'Supaul Camp-1', current: 1850, max: 2000 },
+    ],
+    responseActivity: [
+      { date: 'Aug 10', dispatched: 8, resolved: 5 },
+      { date: 'Aug 11', dispatched: 14, resolved: 9 },
+      { date: 'Aug 12', dispatched: 18, resolved: 11 },
+      { date: 'Aug 13', dispatched: 24, resolved: 18 },
+      { date: 'Aug 14', dispatched: 31, resolved: 22 },
+    ],
+  },
+
+  mapLocations: [
+    { id: 1, type: 'high', name: 'Patna Central', x: 42, y: 58, desc: 'Active flooding — 45,200 affected', pop: 45200 },
+    { id: 2, type: 'high', name: 'Darbhanga East', x: 58, y: 28, desc: 'Critical — rescue ops ongoing', pop: 28700 },
+    { id: 3, type: 'high', name: 'Muzaffarpur North', x: 46, y: 36, desc: 'High water — 32,100 affected', pop: 32100 },
+    { id: 4, type: 'medium', name: 'Samastipur', x: 56, y: 44, desc: 'Rising water — 21,000 affected', pop: 21000 },
+    { id: 5, type: 'medium', name: 'Bhagalpur', x: 72, y: 56, desc: 'Riverbank overflow — 18,400', pop: 18400 },
+    { id: 6, type: 'medium', name: 'Sitamarhi', x: 50, y: 20, desc: 'Warning level — 14,500', pop: 14500 },
+    { id: 7, type: 'low', name: 'Gopalganj', x: 28, y: 40, desc: 'Monitoring — 9,800', pop: 9800 },
+    { id: 8, type: 'low', name: 'Vaishali', x: 40, y: 50, desc: 'Alert — AI flagged', pop: 12000 },
+    { id: 9, type: 'shelter', name: 'Muzaffarpur Stadium', x: 46, y: 40, desc: '2,200 / 3,500 capacity' },
+    { id: 10, type: 'shelter', name: 'Gandhi School Camp', x: 41, y: 62, desc: '940 / 1,000 — FULL' },
+    { id: 11, type: 'relief', name: 'Patna Relief Center', x: 38, y: 60, desc: 'Main supply depot' },
+    { id: 12, type: 'relief', name: 'Muzaffarpur Depot', x: 44, y: 37, desc: 'Regional distribution hub' },
+    { id: 13, type: 'emergency', name: 'NDRF Base Camp', x: 43, y: 55, desc: 'Operations HQ' },
+  ],
+};
+
+/* ============================================================
+   UTILS
+   ============================================================ */
+function formatNumber(n) {
+  if (n >= 1000000) return (n / 1000000).toFixed(1) + 'M';
+  if (n >= 1000) return (n / 1000).toFixed(1) + 'K';
+  return n.toLocaleString();
+}
+
+function formatComma(n) {
+  return n.toLocaleString();
+}
+
+function pct(val, total) {
+  return Math.round((val / total) * 100);
+}
+
+function getPriorityColor(p) {
+  return { critical: '#ef4444', high: '#f97316', medium: '#f59e0b', low: '#10b981' }[p] || '#9ca3af';
+}
+
+function useLiveClock() {
+  const [time, setTime] = React.useState(new Date());
+  React.useEffect(() => {
+    const t = setInterval(() => setTime(new Date()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  return time;
+}
+
+/* ============================================================
+   COMMON COMPONENTS
+   ============================================================ */
+function StatusBadge({ type, label }) {
+  const map = {
+    critical: 'badge-critical', high: 'badge-high', medium: 'badge-medium', low: 'badge-low',
+    active: 'badge-active', resolved: 'badge-resolved', pending: 'badge-pending',
+    shortage: 'badge-shortage', adequate: 'badge-adequate', full: 'badge-full',
+    warning: 'badge-warning', 'in-progress': 'badge-active', monitoring: 'badge-medium',
+    assigned: 'badge-pending',
+  };
+  const cls = map[type] || 'badge-low';
+  const text = label || type;
+  return <span className={`badge ${cls}`}><span className="badge-dot"></span>{text.charAt(0).toUpperCase() + text.slice(1)}</span>;
+}
+
+function KPICard({ title, value, sublabel, icon, colorClass, iconClass, trend, trendDir }) {
+  return (
+    <div className={`kpi-card ${colorClass || 'kpi-amber'}`}>
+      <div className="kpi-header">
+        <div className={`kpi-icon-wrap ${iconClass || 'icon-amber'}`}>{icon}</div>
+        {trend && <span className={`kpi-trend ${trendDir === 'up' ? 'trend-up' : trendDir === 'down' ? 'trend-down' : 'trend-neutral'}`}>{trend}</span>}
+      </div>
+      <div className="kpi-value">{value}</div>
+      <div className="kpi-label">{title}</div>
+      {sublabel && <div className="kpi-sublabel">{sublabel}</div>}
+    </div>
+  );
+}
+
+function SectionHeader({ title, count }) {
+  return (
+    <div className="section-header">
+      <h2>{title}</h2>
+      <div className="section-line"></div>
+      {count != null && <span className="section-count">{count} ITEMS</span>}
+    </div>
+  );
+}
+
+function AlertBanner({ alert, onDismiss }) {
+  const typeMap = { critical: 'alert-critical', high: 'alert-high', medium: 'alert-medium', low: 'alert-low', info: 'alert-info' };
+  return (
+    <div className={`alert-banner ${typeMap[alert.type] || 'alert-info'}`}>
+      <span className="alert-icon">{alert.icon}</span>
+      <div className="alert-content">
+        <div className="alert-title">{alert.title}</div>
+        <div className="alert-desc">{alert.desc}</div>
+        <div className="alert-time">{alert.time}</div>
+      </div>
+      {onDismiss && <button className="alert-dismiss" onClick={() => onDismiss(alert.id)}>×</button>}
+    </div>
+  );
+}
+
+function ProgressBar({ value, total, color }) {
+  const p = Math.min(100, pct(value, total));
+  const barColor = p >= 90 ? '#ef4444' : p >= 70 ? '#f59e0b' : '#10b981';
+  return (
+    <div className="progress-bar">
+      <div className="progress-fill" style={{ width: `${p}%`, background: color || barColor }}></div>
+    </div>
+  );
+}
+
+/* ============================================================
+   LAYOUT
+   ============================================================ */
+const NAV_ITEMS = [
+  { id: 'overview', label: 'Operational Overview', icon: '📊', badge: null },
+  { id: 'map', label: 'Flood Risk Map', icon: '🗺️', badge: null },
+  { id: 'resources', label: 'Resource Inventory', icon: '📦', badge: 5 },
+  { id: 'dispatch', label: 'Emergency Dispatch', icon: '🚨', badge: 9 },
+  { id: 'alerts', label: 'Alerts & Shelter Status', icon: '🔔', badge: 3 },
+  { id: 'ai', label: 'AI Strategic Insights', icon: '🤖', badge: null },
+  { id: 'analytics', label: 'Analytics & Reports', icon: '📈', badge: null },
+  { id: 'shelters', label: 'Shelter Management', icon: '🏠', badge: null },
+];
+
+const PAGE_TITLES = {
+  overview: { title: 'Operational Overview', sub: 'Real-time situational awareness' },
+  map: { title: 'Flood Risk Map', sub: 'Geospatial risk visualization' },
+  resources: { title: 'Resource Inventory & Logistics', sub: 'Supply tracking and distribution' },
+  dispatch: { title: 'Emergency Dispatch Queue', sub: 'Priority request management' },
+  alerts: { title: 'Alerts & Shelter Status', sub: 'Active warnings and capacity monitoring' },
+  ai: { title: 'AI-Powered Strategic Insights', sub: 'Simulated predictive analytics' },
+  analytics: { title: 'Analytics & Reports', sub: 'Trend analysis and data visualization' },
+  shelters: { title: 'Shelter Management', sub: 'Capacity and facilities overview' },
+};
+
+function Sidebar({ activePage, onNavigate }) {
+  const time = useLiveClock();
+  const timeStr = time.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const dateStr = time.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+
+  return (
+    <div className="sidebar">
+      <div className="sidebar-logo">
+        <div className="logo-badge">
+          <div className="logo-icon">🛡️</div>
+          <div className="logo-text">
+            <div className="logo-title">NDRF Command</div>
+            <div className="logo-sub">Bihar Region</div>
+          </div>
+        </div>
+        <div className="sidebar-status">
+          <span className="status-dot"></span>
+          SYSTEM ACTIVE
+        </div>
+      </div>
+
+      <nav className="sidebar-nav">
+        <div className="nav-section-label">Navigation</div>
+        {NAV_ITEMS.map(item => (
+          <div
+            key={item.id}
+            className={`nav-item ${activePage === item.id ? 'active' : ''}`}
+            onClick={() => onNavigate(item.id)}
+            id={`nav-${item.id}`}
+          >
+            <span className="nav-icon">{item.icon}</span>
+            <span className="nav-label">{item.label}</span>
+            {item.badge && <span className="nav-badge">{item.badge}</span>}
+          </div>
+        ))}
+      </nav>
+
+      <div className="sidebar-footer">
+        <div className="system-info">
+          <div className="sys-clock">{timeStr}</div>
+          <div>{dateStr}</div>
+          <div style={{marginTop: 4, color: 'var(--green)'}}>● Ops Center Online</div>
+          <div>Build: v2.4.1-SIH</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function TopBar({ page }) {
+  const time = useLiveClock();
+  const info = PAGE_TITLES[page] || PAGE_TITLES.overview;
+  const timeStr = time.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+  const dateStr = time.toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+
+  return (
+    <div className="topbar">
+      <div className="topbar-title-area">
+        <div className="topbar-page-title">{info.title}</div>
+        <div className="topbar-breadcrumb">NDRF Command › <span>{info.title}</span></div>
+      </div>
+      <div className="topbar-actions">
+        <div className="topbar-pill pill-alert">🔴 7 Active Alerts</div>
+        <div className="topbar-pill pill-active">● System Active</div>
+        <div className="topbar-date">
+          <div>{dateStr}</div>
+          <div style={{color: 'var(--amber)', fontWeight: 600}}>{timeStr} IST</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   PAGE: OPERATIONAL OVERVIEW
+   ============================================================ */
+function OperationalOverview() {
+  const s = MOCK.stats;
+  return (
+    <div className="page-enter">
+      <div className="kpi-grid" style={{gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))'}}>
+        <KPICard title="Active Incidents" value={s.activeIncidents} sublabel="Across 7 districts" icon="🔥" colorClass="kpi-red" iconClass="icon-red" trend="↑3 today" trendDir="up" />
+        <KPICard title="Affected Population" value={formatNumber(s.affectedPopulation)} sublabel="+16,450 in last 24h" icon="👥" colorClass="kpi-amber" iconClass="icon-amber" trend="↑6%" trendDir="up" />
+        <KPICard title="Affected Locations" value={s.affectedLocations} sublabel="Blocks and wards" icon="📍" colorClass="kpi-orange" iconClass="icon-amber" trend="↑4" trendDir="up" />
+        <KPICard title="Critical Areas" value={s.criticalAreas} sublabel="Immediate response needed" icon="⚠️" colorClass="kpi-red" iconClass="icon-red" trend="Stable" trendDir="neutral" />
+        <KPICard title="Available Shelters" value={s.availableShelters} sublabel="Total capacity: 28,500" icon="🏠" colorClass="kpi-blue" iconClass="icon-blue" trend="3 full" trendDir="up" />
+        <KPICard title="Resource Availability" value={`${s.resourceAvailability}%`} sublabel="Overall supply index" icon="📦" colorClass="kpi-cyan" iconClass="icon-cyan" trend="↓8%" trendDir="up" />
+        <KPICard title="Pending Dispatch" value={s.pendingDispatch} sublabel="Awaiting assignment" icon="🚨" colorClass="kpi-amber" iconClass="icon-amber" trend="Urgent" trendDir="neutral" />
+        <KPICard title="Resolved Today" value={s.resolvedToday} sublabel="Since 00:00 hrs" icon="✅" colorClass="kpi-green" iconClass="icon-green" trend="↑12" trendDir="down" />
+      </div>
+
+      <div className="sidebar-layout" style={{gridTemplateColumns: '1fr 360px'}}>
+        <div>
+          <SectionHeader title="Active Incidents" count={MOCK.incidents.length} />
+          <div className="panel">
+            <div className="panel-header">
+              <span className="panel-title">🔥 Live Incident Register</span>
+              <span className="panel-action">Export</span>
+            </div>
+            <div className="data-table-wrap">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Incident ID</th>
+                    <th>Location</th>
+                    <th>District</th>
+                    <th>Affected</th>
+                    <th>Severity</th>
+                    <th>Status</th>
+                    <th>Reported</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {MOCK.incidents.map(inc => (
+                    <tr key={inc.id}>
+                      <td className="cell-mono">{inc.id}</td>
+                      <td className="cell-primary">{inc.location}</td>
+                      <td>{inc.district}</td>
+                      <td className="cell-mono">{formatComma(inc.affectedPop)}</td>
+                      <td><StatusBadge type={inc.severity} /></td>
+                      <td><StatusBadge type={inc.status} /></td>
+                      <td className="cell-mono">{inc.time}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div style={{marginTop: 16}}>
+            <SectionHeader title="Resource Distribution Summary" />
+            <div className="panel">
+              <div className="panel-header">
+                <span className="panel-title">📦 Supply Status Overview</span>
+              </div>
+              <div className="panel-body">
+                {MOCK.resources.slice(0, 5).map(r => {
+                  const p = pct(r.available, r.required);
+                  return (
+                    <div key={r.id} style={{marginBottom: 14}}>
+                      <div className="flex-between" style={{marginBottom: 4}}>
+                        <span style={{fontSize: 12, color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: 6}}>
+                          {r.icon} {r.name}
+                        </span>
+                        <span style={{fontSize: 11, fontFamily: 'var(--font-mono)', color: p < 70 ? 'var(--red)' : 'var(--green)'}}>
+                          {formatNumber(r.available)} / {formatNumber(r.required)} ({p}%)
+                        </span>
+                      </div>
+                      <ProgressBar value={r.available} total={r.required} />
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <SectionHeader title="Recent Alerts" />
+          <div>
+            {MOCK.alerts.slice(0, 4).map(a => (
+              <AlertBanner key={a.id} alert={a} />
+            ))}
+          </div>
+
+          <div style={{marginTop: 16}}>
+            <SectionHeader title="Response Activity" />
+            <div className="panel">
+              <div className="panel-header">
+                <span className="panel-title">⚡ Live Activity Feed</span>
+              </div>
+              <div className="panel-body" style={{padding: '8px 16px'}}>
+                {MOCK.activityFeed.map((item, i) => (
+                  <div key={i} className="feed-item">
+                    <div className="feed-dot" style={{background: item.color}}></div>
+                    <div className="feed-line">
+                      <div className="feed-msg" dangerouslySetInnerHTML={{__html: item.msg}}></div>
+                      <div className="feed-time">{item.time}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   PAGE: FLOOD RISK MAP (SVG Mock)
+   ============================================================ */
+function FloodRiskMap() {
+  const [selected, setSelected] = React.useState(null);
+  const [filter, setFilter] = React.useState('all');
+
+  const filtered = filter === 'all' ? MOCK.mapLocations : MOCK.mapLocations.filter(l => l.type === filter || (filter === 'flood' && ['high','medium','low'].includes(l.type)));
+
+  const typeConfig = {
+    high: { color: 'rgba(239,68,68,0.6)', border: '#ef4444', label: 'High Risk Zone', symbol: '●' },
+    medium: { color: 'rgba(245,158,11,0.5)', border: '#f59e0b', label: 'Medium Risk Zone', symbol: '●' },
+    low: { color: 'rgba(59,130,246,0.4)', border: '#3b82f6', label: 'Low Risk Zone', symbol: '●' },
+    shelter: { color: 'rgba(16,185,129,0.8)', border: '#10b981', label: 'Shelter', symbol: '▲' },
+    relief: { color: 'rgba(139,92,246,0.8)', border: '#8b5cf6', label: 'Relief Center', symbol: '■' },
+    emergency: { color: 'rgba(245,158,11,0.9)', border: '#f59e0b', label: 'Emergency Base', symbol: '★' },
+  };
+
+  const selectedItem = MOCK.mapLocations.find(l => l.id === selected);
+
+  return (
+    <div className="page-enter">
+      <div style={{display:'flex', gap:10, marginBottom:16, flexWrap:'wrap'}}>
+        {['all','high','medium','low','shelter','relief','emergency'].map(f => (
+          <button key={f} onClick={() => setFilter(f)} className="btn"
+            style={{
+              borderColor: filter===f ? 'var(--amber)' : 'var(--border)',
+              color: filter===f ? 'var(--amber)' : 'var(--text-secondary)',
+              background: filter===f ? 'rgba(245,158,11,0.1)' : 'transparent',
+              textTransform: 'capitalize', fontSize: 11
+            }}>
+            {f === 'all' ? 'Show All' : f.charAt(0).toUpperCase() + f.slice(1)}
+          </button>
+        ))}
+      </div>
+
+      <div style={{display:'grid', gridTemplateColumns:'1fr 280px', gap:16}}>
+        <div className="map-container" style={{height:580, position:'relative'}}>
+          {/* SVG Map of Bihar */}
+          <svg width="100%" height="100%" viewBox="0 0 100 100" style={{background:'#0a1628'}}>
+            {/* Background terrain texture */}
+            <defs>
+              <pattern id="grid" width="5" height="5" patternUnits="userSpaceOnUse">
+                <path d="M 5 0 L 0 0 0 5" fill="none" stroke="rgba(30,45,69,0.3)" strokeWidth="0.2"/>
+              </pattern>
+              <radialGradient id="rg1" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stopColor="rgba(59,130,246,0.05)"/>
+                <stop offset="100%" stopColor="rgba(59,130,246,0)"/>
+              </radialGradient>
+            </defs>
+            <rect width="100" height="100" fill="url(#grid)"/>
+            <rect width="100" height="100" fill="url(#rg1)"/>
+
+            {/* Bihar state boundary (simplified polygon) */}
+            <polygon
+              points="18,15 35,10 55,8 72,12 84,20 88,35 85,50 82,65 75,78 60,85 42,88 28,82 18,70 12,55 12,35"
+              fill="rgba(15,25,45,0.8)"
+              stroke="rgba(59,130,246,0.4)"
+              strokeWidth="0.5"
+            />
+
+            {/* Rivers */}
+            <path d="M 20,30 Q 35,38 50,40 Q 65,42 78,50" fill="none" stroke="rgba(59,130,246,0.5)" strokeWidth="1.2" strokeLinecap="round"/>
+            <path d="M 30,20 Q 40,30 45,45 Q 48,55 46,65" fill="none" stroke="rgba(59,130,246,0.4)" strokeWidth="0.8" strokeLinecap="round"/>
+            <path d="M 55,15 Q 60,28 58,42 Q 56,52 60,65" fill="none" stroke="rgba(59,130,246,0.4)" strokeWidth="0.8" strokeLinecap="round"/>
+            <text x="52" y="42" fill="rgba(59,130,246,0.6)" fontSize="2.5" fontStyle="italic">Ganga</text>
+            <text x="30" y="35" fill="rgba(59,130,246,0.5)" fontSize="2" fontStyle="italic">Gandak</text>
+
+            {/* Risk zones */}
+            <circle cx="42" cy="58" r="10" fill="rgba(239,68,68,0.12)" stroke="rgba(239,68,68,0.3)" strokeWidth="0.3"/>
+            <circle cx="58" cy="28" r="8" fill="rgba(239,68,68,0.1)" stroke="rgba(239,68,68,0.25)" strokeWidth="0.3"/>
+            <circle cx="46" cy="36" r="7" fill="rgba(239,68,68,0.1)" stroke="rgba(239,68,68,0.25)" strokeWidth="0.3"/>
+            <circle cx="56" cy="44" r="6" fill="rgba(245,158,11,0.08)" stroke="rgba(245,158,11,0.2)" strokeWidth="0.3"/>
+            <circle cx="72" cy="56" r="6" fill="rgba(245,158,11,0.08)" stroke="rgba(245,158,11,0.2)" strokeWidth="0.3"/>
+
+            {/* Locations */}
+            {filtered.map(loc => {
+              const cfg = typeConfig[loc.type];
+              const isSelected = selected === loc.id;
+              const fs = ['shelter','relief','emergency'].includes(loc.type) ? 4 : 3.5;
+              return (
+                <g key={loc.id} onClick={() => setSelected(isSelected ? null : loc.id)} style={{cursor:'pointer'}}>
+                  {isSelected && <circle cx={loc.x} cy={loc.y} r="5" fill="none" stroke={cfg.border} strokeWidth="0.4" opacity="0.6">
+                    <animate attributeName="r" values="3;7;3" dur="2s" repeatCount="indefinite"/>
+                    <animate attributeName="opacity" values="0.6;0;0.6" dur="2s" repeatCount="indefinite"/>
+                  </circle>}
+                  <circle cx={loc.x} cy={loc.y} r={isSelected ? 3 : 2.5} fill={cfg.color} stroke={cfg.border} strokeWidth={isSelected ? 0.5 : 0.3}/>
+                  <text x={loc.x} y={loc.y + 0.8} textAnchor="middle" fill="white" fontSize={fs} fontWeight="bold" style={{pointerEvents:'none'}}>
+                    {cfg.symbol}
+                  </text>
+                  <text x={loc.x} y={loc.y + 5.5} textAnchor="middle" fill="rgba(255,255,255,0.7)" fontSize="2.2" style={{pointerEvents:'none'}}>
+                    {loc.name.split(',')[0]}
+                  </text>
+                </g>
+              );
+            })}
+
+            {/* State label */}
+            <text x="50" y="94" textAnchor="middle" fill="rgba(255,255,255,0.2)" fontSize="3" letterSpacing="3" fontWeight="600">BIHAR</text>
+          </svg>
+
+          {/* Legend overlay */}
+          <div className="map-overlay-panel">
+            <div style={{fontSize:11, fontWeight:700, color:'var(--text-primary)', marginBottom:10, letterSpacing:1}}>MAP LEGEND</div>
+            {Object.entries(typeConfig).map(([key, cfg]) => (
+              <div key={key} className="map-legend-item">
+                <div className="legend-dot" style={{background: cfg.border}}></div>
+                {cfg.label}
+              </div>
+            ))}
+            <div style={{marginTop:10, paddingTop:10, borderTop:'1px solid var(--border)'}}>
+              <div style={{fontSize:10, color:'var(--text-muted)'}}>Data as of: 14 Aug 2026</div>
+              <div style={{fontSize:10, color:'var(--text-muted)'}}>Refreshed: 30 min ago</div>
+            </div>
+          </div>
+
+          {/* Click info */}
+          {!selected && (
+            <div style={{position:'absolute', bottom:16, left:16, fontSize:11, color:'var(--text-muted)', background:'rgba(14,20,32,0.7)', padding:'6px 12px', borderRadius:6}}>
+              Click on a location to see details
+            </div>
+          )}
+        </div>
+
+        <div>
+          {/* Selected location detail */}
+          {selectedItem ? (
+            <div className="panel" style={{marginBottom:16}}>
+              <div className="panel-header">
+                <span className="panel-title">📍 Location Detail</span>
+                <button className="panel-action" onClick={() => setSelected(null)} style={{background:'none',border:'none',color:'var(--text-muted)',cursor:'pointer',fontSize:18}}>×</button>
+              </div>
+              <div className="panel-body">
+                <div style={{fontWeight:700, fontSize:14, color:'var(--text-primary)', marginBottom:6}}>{selectedItem.name}</div>
+                <div style={{marginBottom:8}}><StatusBadge type={selectedItem.type === 'high' ? 'critical' : selectedItem.type === 'medium' ? 'medium' : selectedItem.type === 'low' ? 'low' : 'active'} /></div>
+                <div style={{fontSize:12, color:'var(--text-secondary)', lineHeight:1.6}}>
+                  <div><strong style={{color:'var(--text-muted)'}}>Type:</strong> {typeConfig[selectedItem.type]?.label}</div>
+                  <div><strong style={{color:'var(--text-muted)'}}>Info:</strong> {selectedItem.desc}</div>
+                  {selectedItem.pop && <div><strong style={{color:'var(--text-muted)'}}>Affected:</strong> <span style={{fontFamily:'var(--font-mono)', color:'var(--amber)'}}>{formatComma(selectedItem.pop)}</span></div>}
+                </div>
+              </div>
+            </div>
+          ) : null}
+
+          {/* Stats */}
+          <div className="panel" style={{marginBottom:12}}>
+            <div className="panel-header"><span className="panel-title">🌊 Zone Summary</span></div>
+            <div className="panel-body">
+              {[
+                {label:'High Risk Zones', count:3, color:'var(--red)'},
+                {label:'Medium Risk Zones', count:3, color:'var(--amber)'},
+                {label:'Low Risk Zones', count:2, color:'var(--blue)'},
+                {label:'Shelters', count:2, color:'var(--green)'},
+                {label:'Relief Centers', count:2, color:'var(--purple)'},
+                {label:'Emergency Bases', count:1, color:'var(--amber)'},
+              ].map(z => (
+                <div key={z.label} className="flex-between" style={{padding:'7px 0', borderBottom:'1px solid var(--border)', fontSize:12}}>
+                  <span style={{color:'var(--text-secondary)'}}>{z.label}</span>
+                  <span style={{fontFamily:'var(--font-mono)', fontWeight:700, color: z.color}}>{z.count}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="panel">
+            <div className="panel-header"><span className="panel-title">📡 Water Level Status</span></div>
+            <div className="panel-body">
+              {[
+                {river:'Ganga', level:'48.7m', danger:'48.5m', pct:99},
+                {river:'Gandak', level:'61.2m', danger:'62.0m', pct:88},
+                {river:'Bagmati', level:'52.8m', danger:'53.5m', pct:91},
+                {river:'Kosi', level:'28.4m', danger:'29.0m', pct:84},
+              ].map(r => (
+                <div key={r.river} style={{marginBottom:12}}>
+                  <div className="flex-between" style={{marginBottom:4}}>
+                    <span style={{fontSize:12, fontWeight:600, color:'var(--text-primary)'}}>{r.river}</span>
+                    <span style={{fontSize:11, fontFamily:'var(--font-mono)', color: r.pct >= 95 ? 'var(--red)' : r.pct >= 85 ? 'var(--amber)' : 'var(--green)'}}>{r.level} ({r.pct}%)</span>
+                  </div>
+                  <ProgressBar value={r.pct} total={100} color={r.pct >= 95 ? '#ef4444' : r.pct >= 85 ? '#f59e0b' : '#10b981'} />
+                  <div style={{fontSize:10, color:'var(--text-muted)', marginTop:3}}>Danger: {r.danger}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   PAGE: RESOURCE INVENTORY
+   ============================================================ */
+function ResourceInventory() {
+  const shortages = MOCK.resources.filter(r => r.shortage);
+  return (
+    <div className="page-enter">
+      {/* Shortage alerts */}
+      <div style={{marginBottom:20}}>
+        <AlertBanner alert={{type:'critical', icon:'🔴', title:`${shortages.length} Resource Shortages Detected`, desc:`Critical shortages in: ${shortages.map(r=>r.name).join(', ')}. Immediate procurement and redistribution required.`, time:'Updated 15 min ago'}} />
+      </div>
+
+      {/* Resource Cards Grid */}
+      <SectionHeader title="Resource Overview" count={MOCK.resources.length} />
+      <div style={{display:'grid', gridTemplateColumns:'repeat(auto-fill, minmax(280px, 1fr))', gap:16, marginBottom:24}}>
+        {MOCK.resources.map(r => {
+          const availPct = pct(r.available, r.required);
+          const distPct = pct(r.distributed, r.required);
+          return (
+            <div key={r.id} className="resource-card" style={{borderColor: r.shortage ? 'rgba(239,68,68,0.25)' : 'var(--border)'}}>
+              <div className="resource-card-header">
+                <div>
+                  <div className="resource-icon">{r.icon}</div>
+                </div>
+                <StatusBadge type={r.shortage ? 'shortage' : 'adequate'} label={r.shortage ? 'Shortage' : 'Adequate'} />
+              </div>
+              <div className="resource-name">{r.name}</div>
+              <div className="resource-category">{r.category}</div>
+
+              <div style={{marginTop:14}}>
+                <div className="flex-between" style={{marginBottom:4, fontSize:11}}>
+                  <span style={{color:'var(--text-muted)'}}>Available / Required</span>
+                  <span style={{fontFamily:'var(--font-mono)', color: availPct < 70 ? 'var(--red)' : 'var(--green)'}}>{availPct}%</span>
+                </div>
+                <ProgressBar value={r.available} total={r.required} />
+              </div>
+
+              <div style={{marginTop:10}}>
+                <div className="flex-between" style={{marginBottom:4, fontSize:11}}>
+                  <span style={{color:'var(--text-muted)'}}>Distributed</span>
+                  <span style={{fontFamily:'var(--font-mono)', color:'var(--cyan)'}}>{distPct}%</span>
+                </div>
+                <div className="progress-bar">
+                  <div className="progress-fill" style={{width:`${distPct}%`, background:'var(--cyan)'}}></div>
+                </div>
+              </div>
+
+              <div className="resource-stats">
+                <div className="resource-stat">
+                  <div className="resource-stat-label">Available</div>
+                  <div className="resource-stat-value" style={{color:'var(--green)'}}>{formatNumber(r.available)}</div>
+                </div>
+                <div className="resource-stat">
+                  <div className="resource-stat-label">Required</div>
+                  <div className="resource-stat-value" style={{color:'var(--amber)'}}>{formatNumber(r.required)}</div>
+                </div>
+                <div className="resource-stat">
+                  <div className="resource-stat-label">Distributed</div>
+                  <div className="resource-stat-value" style={{color:'var(--cyan)'}}>{formatNumber(r.distributed)}</div>
+                </div>
+                <div className="resource-stat">
+                  <div className="resource-stat-label">Gap</div>
+                  <div className="resource-stat-value" style={{color: r.shortage ? 'var(--red)' : 'var(--text-muted)'}}>
+                    {r.shortage ? `-${formatNumber(r.required - r.available)}` : '—'}
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Detailed Table */}
+      <SectionHeader title="Detailed Inventory Table" />
+      <div className="panel">
+        <div className="panel-header">
+          <span className="panel-title">📋 Complete Resource Register</span>
+          <span className="panel-action">Export CSV</span>
+        </div>
+        <div className="data-table-wrap">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>Resource</th>
+                <th>Category</th>
+                <th>Available</th>
+                <th>Required</th>
+                <th>Distributed</th>
+                <th>Remaining</th>
+                <th>Gap</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {MOCK.resources.map(r => (
+                <tr key={r.id}>
+                  <td className="cell-primary">{r.icon} {r.name}</td>
+                  <td><span className="tag" style={{background:'var(--bg-panel-2)', color:'var(--text-secondary)'}}>{r.category}</span></td>
+                  <td className="cell-mono" style={{color:'var(--green)'}}>{formatComma(r.available)}</td>
+                  <td className="cell-mono">{formatComma(r.required)}</td>
+                  <td className="cell-mono" style={{color:'var(--cyan)'}}>{formatComma(r.distributed)}</td>
+                  <td className="cell-mono" style={{color:'var(--text-primary)'}}>{formatComma(r.available - r.distributed)}</td>
+                  <td className="cell-mono" style={{color: r.shortage ? 'var(--red)' : 'var(--green)'}}>{r.shortage ? `-${formatComma(r.required - r.available)}` : '+0'}</td>
+                  <td><StatusBadge type={r.shortage ? 'shortage' : 'adequate'} label={r.shortage ? 'Shortage' : 'Adequate'} /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   PAGE: EMERGENCY DISPATCH
+   ============================================================ */
+function EmergencyDispatch() {
+  const [dispatchData, setDispatchData] = React.useState(MOCK.dispatch);
+
+  const counts = {
+    total: dispatchData.length,
+    critical: dispatchData.filter(d => d.priority === 'critical').length,
+    pending: dispatchData.filter(d => d.status === 'pending').length,
+    resolved: 31,
+  };
+
+  const sorted = [...dispatchData].sort((a, b) => {
+    const order = {critical:0, high:1, medium:2, low:3};
+    return order[a.priority] - order[b.priority];
+  });
+
+  function handleAction(id, action) {
+    setDispatchData(prev => prev.map(d => {
+      if (d.id !== id) return d;
+      if (action === 'accept') return {...d, status:'in-progress', assignedTo: 'NDRF Team-X'};
+      if (action === 'complete') return {...d, status:'resolved'};
+      return d;
+    }));
+  }
+
+  return (
+    <div className="page-enter">
+      <div className="kpi-grid" style={{gridTemplateColumns:'repeat(4, 1fr)', marginBottom:20}}>
+        <KPICard title="Total Requests" value={counts.total} icon="📋" colorClass="kpi-blue" iconClass="icon-blue" />
+        <KPICard title="Critical Priority" value={counts.critical} icon="🚨" colorClass="kpi-red" iconClass="icon-red" />
+        <KPICard title="Pending Dispatch" value={counts.pending} icon="⏳" colorClass="kpi-amber" iconClass="icon-amber" />
+        <KPICard title="Resolved Today" value={counts.resolved} icon="✅" colorClass="kpi-green" iconClass="icon-green" />
+      </div>
+
+      <SectionHeader title="Dispatch Queue" count={dispatchData.length} />
+      <div className="panel">
+        <div className="panel-header">
+          <span className="panel-title">🚨 Emergency Request Queue — Sorted by Priority</span>
+          <span className="panel-action">Refresh</span>
+        </div>
+        <div>
+          {sorted.map(d => (
+            <div key={d.id} className="dispatch-row">
+              <div className="dispatch-priority-bar" style={{background: getPriorityColor(d.priority)}}></div>
+              <div>
+                <div style={{fontWeight:700, fontSize:13, color:'var(--text-primary)', marginBottom:3}}>{d.location}</div>
+                <div style={{fontSize:11, color:'var(--text-muted)', display:'flex', gap:12}}>
+                  <span>👥 <span style={{fontFamily:'var(--font-mono)', color:'var(--amber)'}}>{formatComma(d.people)}</span> affected</span>
+                  <span>📦 {d.resource}</span>
+                </div>
+                <div style={{fontSize:11, color:'var(--text-muted)', marginTop:3}}>
+                  🕐 {d.time} · Assigned: <span style={{color:'var(--text-secondary)'}}>{d.assignedTo}</span>
+                </div>
+              </div>
+              <div>
+                <StatusBadge type={d.priority} />
+              </div>
+              <div>
+                <StatusBadge type={d.status} label={d.status === 'in-progress' ? 'In Progress' : d.status} />
+              </div>
+              <div className="dispatch-actions">
+                {d.status === 'pending' && <>
+                  <button className="btn btn-accept" onClick={() => handleAction(d.id, 'accept')}>Accept</button>
+                  <button className="btn btn-assign">Assign</button>
+                </>}
+                {d.status === 'in-progress' && <>
+                  <button className="btn btn-complete" onClick={() => handleAction(d.id, 'complete')}>Complete</button>
+                  <button className="btn btn-view">Track</button>
+                </>}
+                {(d.status === 'assigned' || d.status === 'resolved') && <button className="btn btn-view">View</button>}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   PAGE: ALERTS & SHELTER STATUS
+   ============================================================ */
+function AlertsShelterStatus() {
+  const [alerts, setAlerts] = React.useState(MOCK.alerts);
+  const [activeFilter, setActiveFilter] = React.useState('all');
+
+  const cats = ['all','flood','resource','shelter','emergency'];
+  const filtered = activeFilter === 'all' ? alerts : alerts.filter(a => a.category === activeFilter);
+
+  return (
+    <div className="page-enter">
+      <div className="two-col" style={{marginBottom:20}}>
+        <div>
+          <SectionHeader title="Active Alerts" count={alerts.length} />
+          <div style={{display:'flex', gap:8, marginBottom:12, flexWrap:'wrap'}}>
+            {cats.map(c => (
+              <button key={c} onClick={() => setActiveFilter(c)} className="btn"
+                style={{
+                  borderColor: activeFilter===c ? 'var(--amber)' : 'var(--border)',
+                  color: activeFilter===c ? 'var(--amber)' : 'var(--text-secondary)',
+                  background: activeFilter===c ? 'rgba(245,158,11,0.1)' : 'transparent',
+                  textTransform:'capitalize', fontSize:11
+                }}>
+                {c === 'all' ? 'All Alerts' : c.charAt(0).toUpperCase() + c.slice(1)}
+              </button>
+            ))}
+          </div>
+          {filtered.length === 0 ? (
+            <div className="empty-state">No alerts in this category</div>
+          ) : filtered.map(a => (
+            <AlertBanner key={a.id} alert={a} onDismiss={id => setAlerts(prev => prev.filter(x => x.id !== id))} />
+          ))}
+        </div>
+
+        <div>
+          <SectionHeader title="Alert Statistics" />
+          <div style={{display:'grid', gridTemplateColumns:'1fr 1fr', gap:12, marginBottom:16}}>
+            {[
+              {label:'Critical', count: MOCK.alerts.filter(a=>a.type==='critical').length, color:'var(--red)'},
+              {label:'High', count: MOCK.alerts.filter(a=>a.type==='high').length, color:'var(--orange)'},
+              {label:'Medium', count: MOCK.alerts.filter(a=>a.type==='medium').length, color:'var(--amber)'},
+              {label:'Low', count: MOCK.alerts.filter(a=>a.type==='low').length, color:'var(--green)'},
+            ].map(s => (
+              <div key={s.label} className="panel" style={{padding:16, textAlign:'center'}}>
+                <div style={{fontSize:28, fontWeight:800, fontFamily:'var(--font-mono)', color:s.color}}>{s.count}</div>
+                <div style={{fontSize:11, color:'var(--text-muted)', marginTop:4}}>{s.label} Alerts</div>
+              </div>
+            ))}
+          </div>
+
+          <div className="panel">
+            <div className="panel-header"><span className="panel-title">📊 Alert Categories</span></div>
+            <div className="panel-body">
+              {[
+                {cat:'Flood Warnings', count:2, icon:'🌊', color:'var(--blue)'},
+                {cat:'Resource Shortages', count:2, icon:'📦', color:'var(--amber)'},
+                {cat:'Shelter Capacity', count:1, icon:'🏠', color:'var(--purple)'},
+                {cat:'Emergency Requests', count:1, icon:'🆘', color:'var(--red)'},
+                {cat:'Communication', count:1, icon:'📡', color:'var(--cyan)'},
+              ].map(c => (
+                <div key={c.cat} className="flex-between" style={{padding:'8px 0', borderBottom:'1px solid var(--border)', fontSize:12}}>
+                  <span style={{color:'var(--text-secondary)'}}>{c.icon} {c.cat}</span>
+                  <span style={{fontFamily:'var(--font-mono)', fontWeight:700, color:c.color}}>{c.count}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Shelter Status */}
+      <SectionHeader title="Shelter Capacity Overview" count={MOCK.shelters.length} />
+      <div style={{display:'grid', gridTemplateColumns:'repeat(auto-fill, minmax(260px, 1fr))', gap:12}}>
+        {MOCK.shelters.map(sh => {
+          const p = pct(sh.current, sh.max);
+          const statusColor = sh.status === 'critical' ? 'var(--red)' : sh.status === 'warning' ? 'var(--amber)' : 'var(--green)';
+          return (
+            <div key={sh.id} className="panel" style={{borderColor: sh.status === 'critical' ? 'rgba(239,68,68,0.25)' : 'var(--border)'}}>
+              <div style={{padding:'14px 16px'}}>
+                <div className="flex-between" style={{marginBottom:6}}>
+                  <div style={{fontWeight:700, fontSize:12.5, color:'var(--text-primary)', flex:1, marginRight:8}}>{sh.name}</div>
+                  <StatusBadge type={sh.status} />
+                </div>
+                <div style={{fontSize:11, color:'var(--text-muted)', marginBottom:10}}>📍 {sh.location}</div>
+                <div className="flex-between" style={{marginBottom:4, fontSize:11}}>
+                  <span style={{color:'var(--text-secondary)'}}>Occupancy</span>
+                  <span style={{fontFamily:'var(--font-mono)', fontWeight:700, color:statusColor}}>{p}% ({formatComma(sh.current)}/{formatComma(sh.max)})</span>
+                </div>
+                <ProgressBar value={sh.current} total={sh.max} />
+                <div style={{display:'flex', gap:6, marginTop:10, flexWrap:'wrap'}}>
+                  <span className={`facility-tag ${sh.medical ? 'facility-available' : 'facility-unavailable'}`}>
+                    {sh.medical ? '✓' : '✗'} Medical
+                  </span>
+                  <span className={`facility-tag ${sh.food ? 'facility-available' : 'facility-unavailable'}`}>
+                    {sh.food ? '✓' : '✗'} Food
+                  </span>
+                  <span className={`facility-tag ${sh.water ? 'facility-available' : 'facility-unavailable'}`}>
+                    {sh.water ? '✓' : '✗'} Water
+                  </span>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   PAGE: AI INSIGHTS
+   ============================================================ */
+function AIInsights() {
+  const ai = MOCK.aiInsights;
+  return (
+    <div className="page-enter">
+      <div className="ai-disclaimer">
+        <div className="ai-disclaimer-icon">🤖</div>
+        <div>
+          <div className="ai-disclaimer-title">⚠ Simulated AI Insights — Prototype Mode</div>
+          <div className="ai-disclaimer-text">
+            The following insights are <strong>generated from mock data</strong> for demonstration purposes only.
+            In the production system, these would be powered by trained ML models using real satellite imagery,
+            river gauge data, rainfall forecasts, and population databases. Do not use for real emergency decisions.
+          </div>
+        </div>
+      </div>
+
+      <div className="two-col" style={{marginBottom:20}}>
+        {/* High Risk Predictions */}
+        <div>
+          <SectionHeader title="Predicted High-Risk Areas" />
+          {ai.highRiskAreas.map((item, i) => (
+            <div key={i} className="ai-insight-card" style={{marginBottom:12}}>
+              <div style={{display:'flex', alignItems:'center', gap:8, marginBottom:8}}>
+                <span style={{fontSize:18}}>🌊</span>
+                <div>
+                  <div style={{fontWeight:700, fontSize:13, color:'var(--text-primary)'}}>{item.area}</div>
+                  <div style={{fontSize:11, color:'var(--text-muted)'}}>{item.timeframe}</div>
+                </div>
+              </div>
+              <div style={{fontSize:12, color:'var(--text-secondary)', marginBottom:10}}>{item.reason}</div>
+              <div className="ai-confidence">
+                <div className="ai-confidence-bar">
+                  <div className="ai-confidence-fill" style={{width:`${item.confidence}%`}}></div>
+                </div>
+                <span className="ai-confidence-label">Confidence: {item.confidence}%</span>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Resource Shortage Predictions */}
+        <div>
+          <SectionHeader title="Predicted Resource Shortages" />
+          <div className="panel">
+            <div className="panel-header"><span className="panel-title">📦 Shortage Forecast (72h)</span></div>
+            <div className="data-table-wrap">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Resource</th>
+                    <th>Current Gap</th>
+                    <th>Projected Gap</th>
+                    <th>Days Left</th>
+                    <th>Urgency</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {ai.resourceShortages.map((r, i) => (
+                    <tr key={i}>
+                      <td className="cell-primary">{r.resource}</td>
+                      <td className="cell-mono" style={{color:'var(--amber)'}}>{formatComma(r.currentGap)}</td>
+                      <td className="cell-mono" style={{color:'var(--red)'}}>{formatComma(r.projectedGap)}</td>
+                      <td className="cell-mono" style={{color: r.daysLeft < 1 ? 'var(--red)' : r.daysLeft < 2 ? 'var(--amber)' : 'var(--green)'}}>{r.daysLeft}d</td>
+                      <td><StatusBadge type={r.urgency} /></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div style={{marginTop:16}}>
+            <SectionHeader title="Expected Shelter Demand" />
+            <div className="panel">
+              <div className="panel-body">
+                {[
+                  {region:'Vaishali District', expected:4200, current:400, change:'+950%'},
+                  {region:'Darbhanga Block-7', expected:3800, current:1680, change:'+126%'},
+                  {region:'Supaul Birpur', expected:2600, current:1850, change:'+41%'},
+                ].map((s, i) => (
+                  <div key={i} style={{marginBottom:14}}>
+                    <div className="flex-between" style={{marginBottom:5}}>
+                      <span style={{fontSize:12, fontWeight:600, color:'var(--text-primary)'}}>{s.region}</span>
+                      <span style={{fontSize:11, fontFamily:'var(--font-mono)', color:'var(--red)'}}>{s.change}</span>
+                    </div>
+                    <ProgressBar value={s.current} total={s.expected} color="var(--purple)" />
+                    <div style={{fontSize:10, color:'var(--text-muted)', marginTop:3}}>
+                      Current: {formatComma(s.current)} | Expected: {formatComma(s.expected)}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Recommendations */}
+      <SectionHeader title="Recommended Resource Allocation" />
+      <div className="panel" style={{marginBottom:20}}>
+        <div className="panel-header">
+          <span className="panel-title">🎯 AI-Recommended Action Plan</span>
+          <span className="panel-action">Export Plan</span>
+        </div>
+        <div className="data-table-wrap">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Recommended Action</th>
+                <th>Category</th>
+                <th>Priority</th>
+                <th>Estimated Impact</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ai.recommendations.map((r, i) => (
+                <tr key={i}>
+                  <td className="cell-mono text-muted">{String(i+1).padStart(2,'0')}</td>
+                  <td className="cell-primary" style={{maxWidth:300}}>{r.action}</td>
+                  <td><span className="tag" style={{background:'var(--bg-panel-2)', color:'var(--text-secondary)'}}>{r.category}</span></td>
+                  <td><StatusBadge type={r.priority} /></td>
+                  <td><span style={{fontSize:12, color: r.impact==='High' ? 'var(--green)' : 'var(--amber)'}}>● {r.impact}</span></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Priority Areas */}
+      <SectionHeader title="Priority Areas — Next 24 Hours" />
+      <div style={{display:'grid', gridTemplateColumns:'repeat(auto-fill, minmax(220px, 1fr))', gap:12}}>
+        {[
+          {area:'Vaishali — Hajipur', risk:92, pop:'~80,000', action:'Pre-deploy boats + evacuate'},
+          {area:'Darbhanga — Kusheshwar', risk:88, pop:'~55,000', action:'Flood-proof shelters'},
+          {area:'Supaul — Birpur', risk:84, pop:'~42,000', action:'Medical team on standby'},
+          {area:'Sitamarhi Block-3', risk:76, pop:'~31,000', action:'Early warning + resource staging'},
+          {area:'Begusarai Riverside', risk:71, pop:'~27,000', action:'Monitoring + alert broadcast'},
+        ].map((p, i) => (
+          <div key={i} className="ai-insight-card">
+            <div style={{fontWeight:700, fontSize:13, color:'var(--text-primary)', marginBottom:4}}>{p.area}</div>
+            <div style={{fontSize:11, color:'var(--text-muted)', marginBottom:8}}>👥 {p.pop}</div>
+            <div style={{fontSize:11.5, color:'var(--text-secondary)', marginBottom:10}}>{p.action}</div>
+            <div className="ai-confidence">
+              <div className="ai-confidence-bar">
+                <div className="ai-confidence-fill" style={{width:`${p.risk}%`}}></div>
+              </div>
+              <span className="ai-confidence-label">{p.risk}%</span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   PAGE: ANALYTICS
+   ============================================================ */
+
+/* Error boundary — prevents one bad chart from blanking the whole page */
+class ChartErrorBoundary extends React.Component {
+  constructor(props) { super(props); this.state = { hasError: false, error: '' }; }
+  static getDerivedStateFromError(e) { return { hasError: true, error: e.message }; }
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div style={{display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',height:220,color:'var(--text-muted)',gap:8,fontSize:12}}>
+          <span style={{fontSize:24}}>⚠️</span>
+          <span>Chart render error</span>
+          <span style={{fontSize:10,fontFamily:'var(--font-mono)',color:'var(--red)'}}>{this.state.error}</span>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+function Analytics() {
+  /* Recharts needs prop-types (window.PropTypes) to initialise its UMD build.
+     Both scripts are loaded in <head> before this script runs. */
+  const RC = window.Recharts;
+
+  /* Null-guard: if CDN failed to load, show a diagnostic instead of blank */
+  if (!RC) {
+    return (
+      <div style={{display:'flex',flexDirection:'column',alignItems:'center',
+                   justifyContent:'center',height:'60vh',gap:16,color:'var(--text-muted)'}}>
+        <span style={{fontSize:40}}>📊</span>
+        <span style={{fontSize:16,fontWeight:700,color:'var(--text-secondary)'}}>Charts loading…</span>
+        <span style={{fontSize:12,maxWidth:400,textAlign:'center',lineHeight:1.6}}>
+          Recharts CDN script has not loaded yet. Please ensure you have an internet
+          connection and refresh the page. If this persists, open the browser console
+          (F12) and check for network errors on <code>unpkg.com</code>.
+        </span>
+      </div>
+    );
+  }
+
+  const { LineChart, Line, BarChart, Bar, AreaChart, Area,
+          PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid,
+          Tooltip, Legend, ResponsiveContainer } = RC;
+
+
+  const PIE_COLORS = ['#ef4444', '#f97316', '#f59e0b', '#3b82f6', '#8b5cf6', '#06b6d4', '#10b981'];
+
+  /* Safe Pie label — guard against divide-by-zero / tiny slices */
+  const renderPieLabel = ({ area, percent }) => {
+    if (!percent || percent < 0.04) return null;
+    return `${area} ${(percent * 100).toFixed(0)}%`;
+  };
+
+  return (
+    <div className="page-enter">
+
+      {/* ── Row 1 ── */}
+      <div className="chart-grid" style={{marginBottom:16}}>
+
+        {/* 1. Affected Population Over Time */}
+        <div className="chart-container">
+          <div className="chart-title">Affected Population — 7 Day Trend</div>
+          <div className="chart-subtitle">Cumulative population affected by flooding</div>
+          <ChartErrorBoundary>
+            <ResponsiveContainer width="100%" height={220}>
+              <AreaChart data={MOCK.chartData.affectedPopulation}
+                margin={{top:5, right:10, left:10, bottom:0}}>
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(30,45,69,0.8)"/>
+                <XAxis dataKey="date" tick={{fill:'#526074', fontSize:11}}/>
+                <YAxis tickFormatter={v => formatNumber(v)} tick={{fill:'#526074', fontSize:11}} width={48}/>
+                <Tooltip
+                  formatter={v => [formatComma(v), 'Affected']}
+                  contentStyle={{background:'#111827', border:'1px solid #1e2d45', borderRadius:8, fontSize:12}}/>
+                {/* NOTE: <defs> inside Recharts components causes a crash in Babel+UMD mode.
+                    The gradient is applied via the 'fill' prop with an inline rgba instead. */}
+                <Area type="monotone" dataKey="value"
+                  stroke="#ef4444" strokeWidth={2}
+                  fill="rgba(239,68,68,0.15)" fillOpacity={1}/>
+              </AreaChart>
+            </ResponsiveContainer>
+          </ChartErrorBoundary>
+        </div>
+
+        {/* 2. Resource Demand vs Availability */}
+        <div className="chart-container">
+          <div className="chart-title">Resource Demand vs Availability</div>
+          <div className="chart-subtitle">Current supply gap analysis</div>
+          <ChartErrorBoundary>
+            <ResponsiveContainer width="100%" height={220}>
+              <BarChart data={MOCK.chartData.resourceDemandVsAvail} layout="vertical"
+                margin={{top:5, right:10, left:0, bottom:0}}>
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(30,45,69,0.8)"/>
+                <XAxis type="number" tick={{fill:'#526074', fontSize:10}} tickFormatter={v => formatNumber(v)}/>
+                <YAxis type="category" dataKey="name" tick={{fill:'#8899b4', fontSize:10}} width={90}/>
+                <Tooltip contentStyle={{background:'#111827', border:'1px solid #1e2d45', borderRadius:8, fontSize:12}}/>
+                <Legend wrapperStyle={{fontSize:11}}/>
+                <Bar dataKey="available" fill="#10b981" name="Available" radius={[0,3,3,0]}/>
+                <Bar dataKey="required" fill="#ef4444" name="Required" radius={[0,3,3,0]} opacity={0.65}/>
+              </BarChart>
+            </ResponsiveContainer>
+          </ChartErrorBoundary>
+        </div>
+      </div>
+
+      {/* ── Row 2 ── */}
+      <div className="chart-grid" style={{marginBottom:16}}>
+
+        {/* 3. Resource Consumption Trend */}
+        <div className="chart-container">
+          <div className="chart-title">Resource Consumption Trend</div>
+          <div className="chart-subtitle">Daily consumption of key resources</div>
+          <ChartErrorBoundary>
+            <ResponsiveContainer width="100%" height={220}>
+              <LineChart data={MOCK.chartData.resourceConsumption}
+                margin={{top:5, right:10, left:10, bottom:0}}>
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(30,45,69,0.8)"/>
+                <XAxis dataKey="date" tick={{fill:'#526074', fontSize:11}}/>
+                <YAxis tick={{fill:'#526074', fontSize:11}} tickFormatter={v => formatNumber(v)} width={48}/>
+                <Tooltip contentStyle={{background:'#111827', border:'1px solid #1e2d45', borderRadius:8, fontSize:12}}/>
+                <Legend wrapperStyle={{fontSize:11}}/>
+                <Line type="monotone" dataKey="food"    stroke="#f59e0b" strokeWidth={2} dot={false} name="Food Packets"/>
+                <Line type="monotone" dataKey="water"   stroke="#3b82f6" strokeWidth={2} dot={false} name="Water (L)"/>
+                <Line type="monotone" dataKey="medical" stroke="#ef4444" strokeWidth={2} dot={false} name="Medical Kits"/>
+              </LineChart>
+            </ResponsiveContainer>
+          </ChartErrorBoundary>
+        </div>
+
+        {/* 4. Area-wise Flood Impact — Pie / Donut
+            NOTE: Pie label functions can crash with very small percent values.
+            We guard with renderPieLabel (returns null for slices < 4%) and
+            use a Legend as the primary labelling mechanism instead. */}
+        <div className="chart-container">
+          <div className="chart-title">Area-wise Flood Impact</div>
+          <div className="chart-subtitle">Affected population distribution by district</div>
+          <ChartErrorBoundary>
+            <ResponsiveContainer width="100%" height={220}>
+              <PieChart margin={{top:0, right:0, left:0, bottom:0}}>
+                <Pie
+                  data={MOCK.chartData.floodImpact}
+                  cx="50%" cy="50%"
+                  innerRadius={50} outerRadius={80}
+                  dataKey="value" nameKey="area"
+                  label={renderPieLabel}
+                  labelLine={false}
+                  fontSize={9}
+                  paddingAngle={2}>
+                  {MOCK.chartData.floodImpact.map((entry, i) => (
+                    <Cell key={`cell-${i}`} fill={PIE_COLORS[i % PIE_COLORS.length]}/>
+                  ))}
+                </Pie>
+                <Tooltip
+                  formatter={v => [formatComma(v), 'Affected']}
+                  contentStyle={{background:'#111827', border:'1px solid #1e2d45', borderRadius:8, fontSize:12}}/>
+                <Legend
+                  iconType="circle"
+                  iconSize={8}
+                  wrapperStyle={{fontSize:10, lineHeight:'1.8'}}/>
+              </PieChart>
+            </ResponsiveContainer>
+          </ChartErrorBoundary>
+        </div>
+      </div>
+
+      {/* ── Row 3 ── */}
+      <div className="chart-grid">
+
+        {/* 5. Shelter Occupancy */}
+        <div className="chart-container">
+          <div className="chart-title">Shelter Occupancy (Top 5)</div>
+          <div className="chart-subtitle">Current vs maximum capacity</div>
+          <ChartErrorBoundary>
+            <ResponsiveContainer width="100%" height={220}>
+              <BarChart data={MOCK.chartData.shelterOccupancy}
+                margin={{top:5, right:10, left:0, bottom:0}}>
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(30,45,69,0.8)"/>
+                <XAxis dataKey="name" tick={{fill:'#526074', fontSize:9}} interval={0}/>
+                <YAxis tick={{fill:'#526074', fontSize:11}}/>
+                <Tooltip contentStyle={{background:'#111827', border:'1px solid #1e2d45', borderRadius:8, fontSize:12}}/>
+                <Legend wrapperStyle={{fontSize:11}}/>
+                <Bar dataKey="max"     fill="rgba(59,130,246,0.22)" name="Max Capacity" radius={[3,3,0,0]}/>
+                <Bar dataKey="current" fill="#3b82f6"                name="Current"      radius={[3,3,0,0]}/>
+              </BarChart>
+            </ResponsiveContainer>
+          </ChartErrorBoundary>
+        </div>
+
+        {/* 6. Emergency Response Activity */}
+        <div className="chart-container">
+          <div className="chart-title">Emergency Response Activity</div>
+          <div className="chart-subtitle">Dispatched vs resolved requests per day</div>
+          <ChartErrorBoundary>
+            <ResponsiveContainer width="100%" height={220}>
+              <BarChart data={MOCK.chartData.responseActivity}
+                margin={{top:5, right:10, left:0, bottom:0}}>
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(30,45,69,0.8)"/>
+                <XAxis dataKey="date" tick={{fill:'#526074', fontSize:11}}/>
+                <YAxis tick={{fill:'#526074', fontSize:11}}/>
+                <Tooltip contentStyle={{background:'#111827', border:'1px solid #1e2d45', borderRadius:8, fontSize:12}}/>
+                <Legend wrapperStyle={{fontSize:11}}/>
+                <Bar dataKey="dispatched" fill="#f59e0b" name="Dispatched" radius={[3,3,0,0]}/>
+                <Bar dataKey="resolved"   fill="#10b981" name="Resolved"   radius={[3,3,0,0]}/>
+              </BarChart>
+            </ResponsiveContainer>
+          </ChartErrorBoundary>
+        </div>
+      </div>
+
+    </div>
+  );
+}
+
+/* ============================================================
+   PAGE: SHELTER MANAGEMENT
+   ============================================================ */
+function ShelterManagement() {
+  const shelters = MOCK.shelters;
+  const totalCurrent = shelters.reduce((s,x) => s + x.current, 0);
+  const totalMax = shelters.reduce((s,x) => s + x.max, 0);
+  const criticalCount = shelters.filter(s => s.status === 'critical').length;
+  const warningCount = shelters.filter(s => s.status === 'warning').length;
+
+  return (
+    <div className="page-enter">
+      <div className="kpi-grid" style={{gridTemplateColumns:'repeat(5, 1fr)', marginBottom:20}}>
+        <KPICard title="Total Shelters" value={shelters.length} icon="🏠" colorClass="kpi-blue" iconClass="icon-blue" />
+        <KPICard title="Total Occupants" value={formatNumber(totalCurrent)} icon="👥" colorClass="kpi-amber" iconClass="icon-amber" sublabel={`of ${formatNumber(totalMax)} capacity`} />
+        <KPICard title="Overall Occupancy" value={`${pct(totalCurrent, totalMax)}%`} icon="📊" colorClass="kpi-cyan" iconClass="icon-cyan" />
+        <KPICard title="Critical Status" value={criticalCount} icon="🔴" colorClass="kpi-red" iconClass="icon-red" sublabel="Needs immediate action" />
+        <KPICard title="Warning Status" value={warningCount} icon="⚠️" colorClass="kpi-amber" iconClass="icon-amber" sublabel="Nearing capacity" />
+      </div>
+
+      <SectionHeader title="Shelter Registry" count={shelters.length} />
+      <div className="panel" style={{marginBottom:20}}>
+        <div className="panel-header">
+          <span className="panel-title">🏠 Complete Shelter Database</span>
+          <span className="panel-action">Export</span>
+        </div>
+        <div className="data-table-wrap">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Shelter Name</th>
+                <th>Location</th>
+                <th>Current</th>
+                <th>Max Capacity</th>
+                <th>Available</th>
+                <th>Occupancy</th>
+                <th>Medical</th>
+                <th>Food</th>
+                <th>Water</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {shelters.map(sh => {
+                const occ = pct(sh.current, sh.max);
+                return (
+                  <tr key={sh.id}>
+                    <td className="cell-mono">{sh.id}</td>
+                    <td className="cell-primary">{sh.name}</td>
+                    <td>{sh.location}</td>
+                    <td className="cell-mono" style={{color:'var(--amber)'}}>{formatComma(sh.current)}</td>
+                    <td className="cell-mono">{formatComma(sh.max)}</td>
+                    <td className="cell-mono" style={{color: sh.max - sh.current < 50 ? 'var(--red)' : 'var(--green)'}}>{formatComma(sh.max - sh.current)}</td>
+                    <td>
+                      <div style={{display:'flex', alignItems:'center', gap:6}}>
+                        <div style={{flex:1, height:4, background:'var(--border)', borderRadius:2, overflow:'hidden', minWidth:60}}>
+                          <div style={{height:'100%', width:`${occ}%`, background: occ>=90?'#ef4444':occ>=75?'#f59e0b':'#10b981', borderRadius:2}}></div>
+                        </div>
+                        <span style={{fontSize:11, fontFamily:'var(--font-mono)', color: occ>=90?'var(--red)':occ>=75?'var(--amber)':'var(--green)', minWidth:30}}>{occ}%</span>
+                      </div>
+                    </td>
+                    <td><span style={{color: sh.medical ? 'var(--green)' : 'var(--red)', fontSize:16}}>{sh.medical ? '✓' : '✗'}</span></td>
+                    <td><span style={{color: sh.food ? 'var(--green)' : 'var(--red)', fontSize:16}}>{sh.food ? '✓' : '✗'}</span></td>
+                    <td><span style={{color: sh.water ? 'var(--green)' : 'var(--red)', fontSize:16}}>{sh.water ? '✓' : '✗'}</span></td>
+                    <td><StatusBadge type={sh.status} /></td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Shelter Cards */}
+      <SectionHeader title="Shelter Cards View" />
+      <div style={{display:'grid', gridTemplateColumns:'repeat(auto-fill, minmax(260px, 1fr))', gap:14}}>
+        {shelters.map(sh => {
+          const occ = pct(sh.current, sh.max);
+          const barColor = occ >= 90 ? '#ef4444' : occ >= 75 ? '#f59e0b' : '#10b981';
+          return (
+            <div key={sh.id} className="shelter-card" style={{borderColor: sh.status === 'critical' ? 'rgba(239,68,68,0.3)' : sh.status === 'warning' ? 'rgba(245,158,11,0.2)' : 'var(--border)'}}>
+              <div className="flex-between" style={{marginBottom:4}}>
+                <div className="shelter-name">{sh.name}</div>
+                <StatusBadge type={sh.status} />
+              </div>
+              <div className="shelter-loc">📍 {sh.location}</div>
+
+              <div className="shelter-capacity-label">
+                <span style={{color:'var(--text-secondary)'}}>Occupancy</span>
+                <span style={{fontFamily:'var(--font-mono)', fontWeight:700, color:barColor}}>{formatComma(sh.current)} / {formatComma(sh.max)}</span>
+              </div>
+              <ProgressBar value={sh.current} total={sh.max} color={barColor} />
+              <div style={{fontSize:10, color:'var(--text-muted)', marginTop:4, display:'flex', justifyContent:'space-between'}}>
+                <span>{occ}% full</span>
+                <span style={{color: sh.max-sh.current < 50 ? 'var(--red)' : 'var(--green)'}}>
+                  {formatComma(sh.max - sh.current)} available
+                </span>
+              </div>
+
+              <div className="shelter-facilities">
+                <span className={`facility-tag ${sh.medical ? 'facility-available' : 'facility-unavailable'}`}>
+                  🏥 {sh.medical ? 'Medical' : 'No Medical'}
+                </span>
+                <span className={`facility-tag ${sh.food ? 'facility-available' : 'facility-unavailable'}`}>
+                  🍱 {sh.food ? 'Food' : 'No Food'}
+                </span>
+                <span className={`facility-tag ${sh.water ? 'facility-available' : 'facility-unavailable'}`}>
+                  💧 {sh.water ? 'Water' : 'No Water'}
+                </span>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   APP ROOT
+   ============================================================ */
+function App() {
+  const [page, setPage] = React.useState('overview');
+
+  const pageMap = {
+    overview: <OperationalOverview />,
+    map: <FloodRiskMap />,
+    resources: <ResourceInventory />,
+    dispatch: <EmergencyDispatch />,
+    alerts: <AlertsShelterStatus />,
+    ai: <AIInsights />,
+    analytics: <Analytics />,
+    shelters: <ShelterManagement />,
+  };
+
+  return (
+    <div className="app-shell">
+      <Sidebar activePage={page} onNavigate={setPage} />
+      <div className="main-area">
+        <TopBar page={page} />
+        <div className="content-area">
+          {pageMap[page] || <OperationalOverview />}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);
+</script>
+</body>
+</html>
